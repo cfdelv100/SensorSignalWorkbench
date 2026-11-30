@@ -1,3 +1,4 @@
+
 cmake_minimum_required(VERSION 3.21)
 
 project(
@@ -17,54 +18,65 @@ FetchContent_Declare(
     Catch2
     GIT_REPOSITORY https://github.com/catchorg/Catch2.git
     GIT_TAG v3.8.1
-
 )
 
 FetchContent_MakeAvailable(Catch2)
 
-# executable app main
+# Main application executable
 add_executable(ssaw
     src/main.cpp
 
-    src/core/models/SignalMetadata.cpp 
-    src/core/models/SignalMetadata.hpp
-    
+    src/core/models/SignalMetadata.cpp
     src/core/models/SignalData.cpp
-    src/core/models/SignalData.hpp
-
     src/core/models/SignalStatistics.cpp
-    src/core/models/SignalStatistics.hpp
 
+    src/core/processing/SignalStatisticCalculator.cpp
 )
 
-# including directories
-target_include_directories(ssaw 
+target_include_directories(ssaw
     PRIVATE
         ${PROJECT_SOURCE_DIR}/src
 )
 
-# Warnings for compiler
+# Compiler warnings
 if(MSVC)
     target_compile_options(ssaw PRIVATE /W4 /permissive-)
 else()
     target_compile_options(ssaw PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
-enable_testing()
-
-add_executable(
-    ssaw_tests
-    tests/unit/test_main.cpp
-    src/core/models/SignalStatistics.cpp
-)
-
-target_link_libraries(
-    ssaw_tests
-    PRIVATE 
-        Catch2::Catch2WithMain
-)
-
+# Testing configuration
 include(CTest)
-include(Catch)
-catch_discover_tests(ssaw_tests)
 
+if(BUILD_TESTING)
+
+    add_executable(ssaw_tests
+        tests/unit/test_main.cpp
+
+        src/core/models/SignalMetadata.cpp
+        src/core/models/SignalData.cpp
+        src/core/models/SignalStatistics.cpp
+
+        src/core/processing/SignalStatisticCalculator.cpp
+    )
+
+    target_include_directories(ssaw_tests
+        PRIVATE
+            ${PROJECT_SOURCE_DIR}/src
+    )
+
+    target_link_libraries(ssaw_tests
+        PRIVATE
+            Catch2::Catch2WithMain
+    )
+
+    if(MSVC)
+        target_compile_options(ssaw_tests PRIVATE /W4 /permissive-)
+    else()
+        target_compile_options(ssaw_tests PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+
+    include(Catch)
+    catch_discover_tests(ssaw_tests)
+
+endif()
