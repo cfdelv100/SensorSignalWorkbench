@@ -31,6 +31,10 @@ add_executable(ssaw
     
     src/core/models/SignalData.cpp
     src/core/models/SignalData.hpp
+
+    src/core/models/SignalStatistics.cpp
+    src/core/models/SignalStatistics.hpp
+
 )
 
 # including directories
@@ -51,6 +55,7 @@ enable_testing()
 add_executable(
     ssaw_tests
     tests/unit/test_main.cpp
+    src/core/models/SignalStatistics.cpp
 )
 
 target_link_libraries(
