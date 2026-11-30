@@ -52,6 +52,7 @@ if(BUILD_TESTING)
 
     add_executable(ssaw_tests
         tests/unit/test_main.cpp
+        tests/unit/test_signal_statistics.cpp
 
         src/core/models/SignalMetadata.cpp
         src/core/models/SignalData.cpp
