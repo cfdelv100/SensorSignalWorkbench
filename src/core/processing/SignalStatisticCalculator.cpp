@@ -38,11 +38,25 @@ namespace ssaw::core::processing{
         const double standardDeviation = sqrt(variance);
         
         //calculate rms
-        double squaredSum = 0.0;
+        double scale = 0.0;
+        double scaledSumSquares = 0.0;
         for(const double value: measurements){
-            squaredSum += value * value;
+            const double absoluteValue = abs(value);
+            if(absoluteValue == 0.0){
+                continue;
+            }
+            if(scale < absoluteValue){
+                const double ratio = scale / absoluteValue;
+                scaledSumSquares = 1.0 + scaledSumSquares * ratio * ratio;
+                scale = absoluteValue;
+            }
+            else{
+                const double ratio = absoluteValue / scale;
+                scaledSumSquares += ratio * ratio;
+
+            }
         }
-        const double rms = sqrt(squaredSum / static_cast<double>(sampleCount));
+        const double rms = scale * sqrt(scaledSumSquares / static_cast<double>(sampleCount));
 
         
         return models::SignalStatistics(

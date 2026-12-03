@@ -12,6 +12,15 @@
 using namespace ssaw::core::models;
 using namespace ssaw::core::processing;
 
+namespace{
+    SignalData createSignalData(const std::vector<double>& measurements){
+       SignalMetadata metadata("Test Signal", "units", 100.0, "TEST-001", "Statistics test");
+       return SignalData(metadata, measurements);
+    }
+
+}
+
+
 TEST_CASE("Calculator computes basic signal statistics", "[statistics]"){
     SignalMetadata metadata("Test Signal", "units", 100.0, "TEST-001", "Statistics test");
 
@@ -35,5 +44,25 @@ TEST_CASE("Calculator rejects empty signals", "[statistics][validation]"){
 
     SignalData signal(metadata, {});
     REQUIRE_THROWS_AS(SignalStatisticCalculator::calculate(signal), std::invalid_argument);
+}
+
+TEST_CASE("RMS remains stable for large measurements", "[statistics][numerical]"){
+    const auto signal = createSignalData({1e200, 1e200});
+    const auto statistics = SignalStatisticCalculator::calculate(signal);
+
+    // Expected is 1e200
+    REQUIRE(statistics.getRootMeanSquare() == Catch::Approx(1e200));
+
+
+}
+
+TEST_CASE("RMS remains stable for small measurements", "[statistics][numerical]"){
+    const auto signal = createSignalData({1e-200, 1e-200});
+    const auto statistics = SignalStatisticCalculator::calculate(signal);
+
+    // Expected is 1e-200
+    REQUIRE(statistics.getRootMeanSquare() == Catch::Approx(1e-200));
+
+
 }
 
