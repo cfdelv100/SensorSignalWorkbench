@@ -16,29 +16,38 @@ namespace ssaw::core::processing{
 
         const size_t sampleCount = measurements.size();    
 
-        const double sum = accumulate(measurements.begin(), measurements.end(), 0.0);
-        const double mean = sum / static_cast<double>(sampleCount);
+        // const double sum = std::accumulate(measurements.begin(), measurements.end(), 0.0);
+        // const double mean = 0.0;
+        //Increments the mean instead of summing all measurements first.
+       
         const auto[minimum, maximum] = minmax_element(measurements.begin(), measurements.end());
-        
-        double squaredSum = 0.0;
-        double squareDeviationSum = 0.0;
+    
+        double runningMean = 0.0;
+        double sumSquaredDeviations = 0.0;
 
-        for(const double value: measurements){
-            squaredSum += value * value;
-            const double deviation = value - mean;
-            squareDeviationSum += deviation * deviation;
+        for(size_t i = 0; i < sampleCount; i++){
+            const double value = measurements[i];
+            const double delta = value - runningMean;
+            runningMean += delta / static_cast<double>(i + 1);
+            const double deltaAfterUpdate = value - runningMean;
+            sumSquaredDeviations += delta * deltaAfterUpdate;
         }
-
-        const double rms = sqrt(squaredSum / static_cast<double>(sampleCount));
         
         //population standard deviation
-        const double variance = squareDeviationSum / static_cast<double>(sampleCount);
-
+        const double variance = sumSquaredDeviations/ static_cast<double>(sampleCount);
         const double standardDeviation = sqrt(variance);
+        
+        //calculate rms
+        double squaredSum = 0.0;
+        for(const double value: measurements){
+            squaredSum += value * value;
+        }
+        const double rms = sqrt(squaredSum / static_cast<double>(sampleCount));
+
         
         return models::SignalStatistics(
             sampleCount,
-            mean,
+            runningMean,
             *minimum, 
             *maximum, 
             rms, 
