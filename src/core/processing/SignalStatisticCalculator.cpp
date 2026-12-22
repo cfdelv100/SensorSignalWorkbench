@@ -15,27 +15,16 @@ namespace ssaw::core::processing{
         }
 
         const size_t sampleCount = measurements.size();    
-
-        // const double sum = std::accumulate(measurements.begin(), measurements.end(), 0.0);
-        // const double mean = 0.0;
         //Increments the mean instead of summing all measurements first.
        
         const auto[minimum, maximum] = minmax_element(measurements.begin(), measurements.end());
     
         double runningMean = 0.0;
-        double sumSquaredDeviations = 0.0;
 
         for(size_t i = 0; i < sampleCount; i++){
             const double value = measurements[i];
-            const double delta = value - runningMean;
-            runningMean += delta / static_cast<double>(i + 1);
-            const double deltaAfterUpdate = value - runningMean;
-            sumSquaredDeviations += delta * deltaAfterUpdate;
+            runningMean += (value - runningMean) / static_cast<double>(i + 1);
         }
-        
-        //population standard deviation
-        const double variance = sumSquaredDeviations/ static_cast<double>(sampleCount);
-        const double standardDeviation = sqrt(variance);
         
         //calculate rms
         double scale = 0.0;
@@ -58,6 +47,26 @@ namespace ssaw::core::processing{
         }
         const double rms = scale * sqrt(scaledSumSquares / static_cast<double>(sampleCount));
 
+        //calculate standard deviation 
+        double deviationScale = 0.0;
+        double deviationScaledSquares = 0.0;
+        
+        for(const double value: measurements){
+            const double deviation = abs(value - runningMean);
+            if(deviation == 0.0){
+                continue;
+            }
+            if(deviationScale < deviation){
+                const double ratio = deviationScale / deviation;
+                deviationScaledSquares = 1.0 + deviationScaledSquares * ratio * ratio;
+                deviationScale = deviation;
+            }
+            else{
+                const double ratio = deviation / deviationScale;
+                deviationScaledSquares += ratio * ratio;
+            }
+        }
+        const double standardDeviation = deviationScale * sqrt(deviationScaledSquares / static_cast<double>(sampleCount));
         
         return models::SignalStatistics(
             sampleCount,

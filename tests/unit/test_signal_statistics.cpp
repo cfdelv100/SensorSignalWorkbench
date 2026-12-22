@@ -62,7 +62,27 @@ TEST_CASE("RMS remains stable for small measurements", "[statistics][numerical]"
 
     // Expected is 1e-200
     REQUIRE(statistics.getRootMeanSquare() == Catch::Approx(1e-200));
+}
 
+TEST_CASE("Calculator handles all-zero measurements","[statistics][edge-cases]"){
+    const auto signal = createSignalData({0.0, 0.0, 0.0, 0.0});
+    const auto statistics = SignalStatisticCalculator::calculate(signal);
+
+    REQUIRE(statistics.getSampleCount() == 4);
+    REQUIRE(statistics.getMean() == 0.0);
+    REQUIRE(statistics.getMinimum() == 0.0);
+    REQUIRE(statistics.getMaximum() == 0.0);
+    REQUIRE(statistics.getRootMeanSquare() == 0.0);
+    REQUIRE(statistics.getStandardDeviation() == 0.0);
 
 }
 
+TEST_CASE("Calculator handles large mixed-sign measurements", "[statistics][edge-cases]"){
+    const auto signal = createSignalData({1e200, -1e200});
+    const auto statistics = SignalStatisticCalculator::calculate(signal);
+
+    REQUIRE(statistics.getMean() == Catch::Approx(0.0));
+    REQUIRE(statistics.getRootMeanSquare() == Catch::Approx(1e200));
+    REQUIRE(statistics.getStandardDeviation() == Catch::Approx(1e200));
+    
+}
