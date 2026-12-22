@@ -31,6 +31,7 @@ add_executable(ssaw
     src/core/models/SignalStatistics.cpp
 
     src/core/processing/SignalStatisticCalculator.cpp
+    src/core/processing/SignalNormalizer.cpp
 )
 
 target_include_directories(ssaw
@@ -53,12 +54,15 @@ if(BUILD_TESTING)
     add_executable(ssaw_tests
         tests/unit/test_main.cpp
         tests/unit/test_signal_statistics.cpp
+        tests/unit/test_signal_normalizer.cpp
+        
 
         src/core/models/SignalMetadata.cpp
         src/core/models/SignalData.cpp
         src/core/models/SignalStatistics.cpp
 
         src/core/processing/SignalStatisticCalculator.cpp
+        src/core/processing/SignalNormalizer.cpp
     )
 
     target_include_directories(ssaw_tests
