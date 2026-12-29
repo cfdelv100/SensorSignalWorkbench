@@ -33,6 +33,7 @@ add_executable(ssaw
     src/core/processing/SignalStatisticCalculator.cpp
     src/core/processing/SignalNormalizer.cpp
     src/core/processing/MovingAverageFilter.cpp
+    src/core/processing/SignalProcessingPipeline.cpp
 )
 
 target_include_directories(ssaw
@@ -57,6 +58,7 @@ if(BUILD_TESTING)
         tests/unit/test_signal_statistics.cpp
         tests/unit/test_signal_normalizer.cpp
         tests/unit/test_moving_average_filter.cpp
+        tests/unit/test_signal_processing_pipeline.cpp
         
 
         src/core/models/SignalMetadata.cpp
@@ -66,6 +68,7 @@ if(BUILD_TESTING)
         src/core/processing/SignalStatisticCalculator.cpp
         src/core/processing/SignalNormalizer.cpp
         src/core/processing/MovingAverageFilter.cpp
+        src/core/processing/SignalProcessingPipeline.cpp
     )
 
     target_include_directories(ssaw_tests
