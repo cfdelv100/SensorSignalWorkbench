@@ -55,6 +55,7 @@ if(BUILD_TESTING)
 
     add_executable(ssaw_tests
         tests/unit/test_main.cpp
+        test/unit/test_signal_models.cpp
         tests/unit/test_signal_statistics.cpp
         tests/unit/test_signal_normalizer.cpp
         tests/unit/test_moving_average_filter.cpp
